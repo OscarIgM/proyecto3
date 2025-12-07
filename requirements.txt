@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+httpx
+pydantic
+motor
+python-dotenv
+PyYAML
+gunicorn
+pillow
+mcp
+orjson
+dotenv
+pytest
