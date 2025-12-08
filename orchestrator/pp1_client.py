@@ -15,7 +15,6 @@ client = httpx.AsyncClient(timeout=TIMEOUT)
 
 
 def normalize_text(text: str) -> str:
-    """ Normaliza la respuesta del PP1 para evitar basura o saltos innecesarios. """
 
     if not text:
         return ""
@@ -25,15 +24,7 @@ def normalize_text(text: str) -> str:
 
 
 async def pp1_ask_normativa(question: str) -> Dict[str, Any]:
-    """
-    Envía la consulta a tu PP1 (Flask RAG).
-    
-    Tu Flask espera:
-        { "query": "texto", "provider": "chatgpt" }
-
-    Retorna:
-        { "ok": bool, "answer": str | None }
-    """
+ 
 
     db = get_mongo()
 
@@ -46,7 +37,7 @@ async def pp1_ask_normativa(question: str) -> Dict[str, Any]:
 
     payload = {
         "query": question,
-        "provider": "chatgpt"  # puedes parametrizarlo después
+        "provider": "chatgpt" 
     }
 
     try:
