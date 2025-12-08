@@ -5,7 +5,6 @@ from db.mongo import get_mongo
 async def main():
     db = get_mongo()
 
-    # Datos de ejemplo para access_logs
     access_examples = [
         {
             "ts": datetime.utcnow(),
@@ -21,7 +20,6 @@ async def main():
         }
     ]
 
-    # Datos para service_logs
     service_examples = [
         {
             "ts": datetime.utcnow(),
@@ -37,11 +35,10 @@ async def main():
         }
     ]
 
-    # Insertar datos
     await db.access_logs.insert_many(access_examples)
     await db.service_logs.insert_many(service_examples)
 
-    print("✔ Datos de ejemplo insertados.")
+    print("Datos de ejemplo insertados.")
 
 if __name__ == "__main__":
     asyncio.run(main())

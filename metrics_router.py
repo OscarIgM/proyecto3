@@ -1,12 +1,9 @@
-# metrics_router.py
 from fastapi import APIRouter
 from db.mongo import get_mongo
 
 router = APIRouter(prefix="/metrics", tags=["metrics"])
 
-# ------------------------------
-# 1) SUMMARY
-# ------------------------------
+
 @router.get("/summary")
 async def metrics_summary():
     db = get_mongo()
@@ -52,15 +49,10 @@ async def metrics_summary():
     return data[0] if data else {}
 
 
-# ------------------------------
-# 2) BY USER TYPE
-# ------------------------------
+
 @router.get("/by-user-type")
 async def metrics_by_user_type():
-    """
-    Para que funcione, debes guardar user_type en el log:
-    log["user_type"] = "student" / "teacher" / etc.
-    """
+   
     db = get_mongo()
 
     pipeline = [
@@ -93,9 +85,6 @@ async def metrics_by_user_type():
     return await db.access_logs.aggregate(pipeline).to_list(None)
 
 
-# ------------------------------
-# 3) DECISIONS
-# ------------------------------
 @router.get("/decisions")
 async def metrics_decisions():
     db = get_mongo()
@@ -112,9 +101,7 @@ async def metrics_decisions():
     return await db.access_logs.aggregate(pipeline).to_list(None)
 
 
-# ------------------------------
-# 4) SERVICES USAGE (PP1 y PP2)
-# ------------------------------
+
 @router.get("/services")
 async def metrics_services():
     db = get_mongo()

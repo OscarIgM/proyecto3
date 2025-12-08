@@ -15,10 +15,7 @@ async def log_service(event: Dict[str, Any]):
 
 
 async def call_pp2(image_bytes: bytes) -> Dict[str, Any]:
-    """
-    Envía imagen a PP2 usando multipart/form-data,
-    tal como el servicio PP2 (Flask) lo espera.
-    """
+  
     attempt = 0
 
     while attempt <= RETRIES:

@@ -14,7 +14,7 @@ def get_mongo():
         db_name = os.getenv("DB_NAME", "ufrodb")
 
         if not uri:
-            raise ValueError("❌ MONGO_URI no está definido en .env")
+            raise ValueError("MONGO_URI no está definido en .env")
 
         client = AsyncIOMotorClient(uri)
         _mongo = client[db_name]

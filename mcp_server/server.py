@@ -1,4 +1,3 @@
-# mcp_server/server.py
 import os
 import hashlib
 from datetime import datetime
@@ -10,9 +9,8 @@ from orchestrator.pp1_client import pp1_ask_normativa
 from db.mongo import get_mongo
 from orchestrator.fuse import fuse_pp2_result
 
-# Configuraciones
 API_TOKEN = os.getenv("API_TOKEN", "changeme")
-MAX_MB = float(os.getenv("MAX_MB", 5))  # tamaño máximo de imagen
+MAX_MB = float(os.getenv("MAX_MB", 5))  
 ALLOWED_MIME = ["image/jpeg", "image/png"]
 
 app = FastAPI(title="MCP Server")
@@ -25,7 +23,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ----------------------- Seguridad -----------------------
 async def verify_token(x_api_token: str = Header(...)):
     if x_api_token != API_TOKEN:
         raise HTTPException(401, "Token inválido")
@@ -33,12 +30,10 @@ async def verify_token(x_api_token: str = Header(...)):
 def hash_image(bytes_data: bytes) -> str:
     return hashlib.sha256(bytes_data).hexdigest()
 
-# ----------------------- Health -----------------------
 @app.get("/healthz")
 async def health():
     return {"ok": True, "status": "healthy", "ts": datetime.utcnow()}
 
-# ----------------------- Tool: identify_person -----------------------
 @app.post("/tools/identify_person")
 async def identify_person(
     image: UploadFile = File(...),
@@ -73,7 +68,6 @@ async def identify_person(
 
     return {"pp2": fused, "pp2_raw": pp2_raw, "hash": img_hash}
 
-# ----------------------- Tool: ask_normativa -----------------------
 @app.post("/tools/ask_normativa")
 async def ask_normativa(
     question: str = Form(...),
@@ -99,7 +93,6 @@ async def ask_normativa(
 
     return {"pp1_answer": pp1_answer, "pp1_raw": pp1_raw}
 
-# ----------------------- Root -----------------------
 @app.get("/")
 async def root():
     return {

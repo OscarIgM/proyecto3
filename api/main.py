@@ -41,7 +41,6 @@ async def identify_and_answer(
     if not image.content_type.startswith("image/"):
         raise HTTPException(400, "El archivo debe ser una imagen válida")
 
-    # ---------- PP2 siempre corre ----------
     img_bytes = await image.read()
     print("Tamaño imagen recibida:", len(img_bytes), "bytes")
 
@@ -52,7 +51,6 @@ async def identify_and_answer(
     fused = fuse_pp2_result(pp2_raw)
     print("Fusión:", fused)
 
-    # ---------- PP1 SIEMPRE corre ----------
     print("Llamando PP1...")
     pp1_raw = await pp1_ask_normativa(question)
     print("Respuesta PP1:", pp1_raw)
@@ -75,7 +73,6 @@ async def identify_and_answer(
     print("Log guardado en MongoDB.")
     print("=== FIN petición ===\n")
 
-    # ---------- RESPONSE FINAL ----------
     return {
         "pp2": fused,
         "pp1_answer": pp1_answer
