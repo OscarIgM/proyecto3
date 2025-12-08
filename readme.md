@@ -1,194 +1,133 @@
-PP3 – Agente Orquestador MCP con Analítica en MongoDB
+# PP3 -- Agente Orquestador MCP con Analítica en MongoDB
 
-Este proyecto implementa un agente orquestador capaz de coordinar múltiples microservicios para análisis de imágenes (PP2) y respuestas normativas (PP1). Incluye almacenamiento de métricas, fusión de resultados, endpoints REST, seguridad básica, y despliegue en Docker/EC2.
+## 1. Descripción General
 
-📌 Componentes del Proyecto
+Este proyecto implementa un agente orquestador capaz de integrar dos
+microservicios inteligentes:
 
-El sistema está compuesto por tres módulos principales:
+-   **PP2 (Verificador Facial -- Flask)**: analiza una imagen, detecta
+    rostros y calcula un score de similitud.
+-   **PP1 (Asistente Normativo -- FastAPI)**: recibe una consulta en
+    texto y entrega una respuesta basada en embeddings y búsqueda
+    semántica.
+-   **PP3 (Orquestador -- FastAPI)**: coordina ambos servicios, fusiona
+    resultados, registra métricas y devuelve una respuesta unificada.
 
-PP1 – Asistente Normativo (FastAPI)
+La arquitectura contempla registro centralizado en **MongoDB**, métricas
+agregadas y manejo seguro de archivos.
 
-Procesa consultas basadas en texto.
+------------------------------------------------------------------------
 
-Usa embeddings semánticos y búsquedas vectoriales (FAISS).
+## 2. Arquitectura
 
-Devuelve respuestas normativas relevantes.
+-   **PP2 (Flask)**
+    -   Procesamiento de imágenes\
+    -   Embeddings faciales (MTCNN + InceptionResnetV1)\
+    -   Clasificación con modelo sklearn\
+    -   Expone endpoint `/verify`
+-   **PP1 (FastAPI)**
+    -   Procesamiento y embeddings de texto\
+    -   Búsqueda semántica FAISS\
+    -   Expone endpoint `/ask`
+-   **PP3 Orquestador (FastAPI)**
+    -   Endpoint principal `/identify-and-answer`
+    -   Envía imagen → PP2\
+    -   Envía texto → PP1\
+    -   Fusiona resultados con `fuse_pp2_result`\
+    -   Registra logs en MongoDB\
+    -   Expone métricas REST:
+        -   `/metrics/summary`\
+        -   `/metrics/decisions`\
+        -   `/metrics/services`\
+        -   `/metrics/by-user-type`
 
-PP2 – Verificador Facial (Flask)
+------------------------------------------------------------------------
 
-Recibe una imagen y realiza verificación facial mediante:
+## 3. Endpoints Principales
 
-MTCNN (detección de rostros).
+### **POST /identify-and-answer**
 
-InceptionResnetV1 (embeddings).
+Envía imagen + pregunta\
+Retorna:\
+- Resultado PP2 (decision + score)\
+- Respuesta normativa PP1\
+- Métricas del proceso
 
-Modelo sklearn entrenado para verificación.
+### **GET /healthz**
 
-Devuelve un score y un indicador is_me.
+Healthcheck del orquestador.
 
-PP3 – Agente Orquestador (FastAPI)
+### **Métricas (GET)**
 
-Recibe imagen + consulta → ejecuta ambos servicios siempre, independiente de resultados.
+-   `/metrics/summary`
+-   `/metrics/decisions`
+-   `/metrics/services`
+-   `/metrics/by-user-type`
 
-Aplica reglas de fusión al score de PP2.
+------------------------------------------------------------------------
 
-Unifica las respuestas de PP1 y PP2.
+## 4. Requisitos
 
-Registra logs y métricas en MongoDB.
+### **Tecnologías Utilizadas**
 
-Expone endpoints para análisis y monitoreo.
+-   Python 3.12\
+-   FastAPI\
+-   Flask\
+-   MongoDB (Atlas o Docker local)\
+-   facenet-pytorch\
+-   FAISS\
+-   Docker
 
-🚀 Endpoints Principales
-1. /identify-and-answer (POST)
+### **Instalación**
 
-Envía imagen + pregunta.
-Ejecuta PP2 y PP1, fusiona resultados y devuelve:
+    pip install -r requirements.txt
 
-{
-  "pp2": {
-    "decision": "identified | ambiguous | unknown",
-    "score": 0.432
-  },
-  "pp1_answer": "Respuesta normativa generada..."
-}
+------------------------------------------------------------------------
 
-2. Métricas REST
+## 5. Ejecución con Docker
 
-Endpoints para auditoría y análisis:
+### **Build**
 
-/metrics/summary
+    docker build -t pp3-orchestrator .
 
-/metrics/by-user-type
+### **Run**
 
-/metrics/decisions
+    docker run -p 8000:8000 --env-file .env pp3-orchestrator
 
-/metrics/services
+------------------------------------------------------------------------
 
-Usan agregaciones MongoDB para estadísticas históricas.
+## 6. Variables de Entorno (.env)
 
-🗂 Estructura del Proyecto
-/pp3-orchestrator
-│
-├── pp1/                 # Asistente normativo (FastAPI)
-├── pp2/                 # Verificador facial (Flask)
-├── orchestrator/        # Agente principal (FastAPI)
-│   ├── fuse.py
-│   ├── routes.py
-│   ├── services/
-│   └── db/
-│
-├── mcp_server/          # MCP server con tools
-│
-├── docker/              # Dockerfiles de cada microservicio
-│
-├── .env.example
-├── README.md
-└── requirements.txt
+Cada microservicio posee su propio archivo `.env`.\
+Ejemplo para PP3:
 
-🔐 Seguridad Implementada
+    PP1_URL=http://localhost:8001/ask
+    PP2_URL=http://localhost:8002/verify
+    MONGO_URI=mongodb://localhost:27017
+    THRESHOLD=0.75
+    MARGIN=0.15
 
-Validación de MIME type y tamaño máximo de imagen.
+------------------------------------------------------------------------
 
-Hash de imágenes (para evitar duplicados y auditoría).
+## 7. Pruebas
 
-Token simple vía header X-API-Key.
+Incluye: - pytest con mocks de PP1/PP2\
+- pruebas manuales con curl/Postman\
+- verificación de métricas en MongoDB
 
-Anonimización de IP.
+------------------------------------------------------------------------
 
-TTL opcional para colecciones temporales.
+## 8. Despliegue
 
-🧪 Pruebas
+Incluye: - Dockerfile por microservicio\
+- Healthcheck\
+- Uso opcional de Gunicorn (solo para FastAPI)\
+- Variables gestionadas mediante `.env`
 
-Se incluyen:
+------------------------------------------------------------------------
 
-✔ Pytest (unit tests)
+## 9. Conclusión
 
-Mocks de PP1 y PP2.
-
-Tests de fusión de decisiones.
-
-Tests de validación de imagen.
-
-✔ Pruebas manuales
-
-Curl/Postman.
-
-Imagen válida / inválida.
-
-Preguntas normativas diversas.
-
-🧰 Variables de Entorno
-
-Cada proyecto tiene su propio .env.
-Ejemplo:
-
-MONGO_URI=mongodb://localhost:27017
-MONGO_DB=pp3
-PP1_URL=http://pp1:8001/ask
-PP2_URL=http://pp2:8002/verify
-THRESHOLD=0.75
-MARGIN=0.15
-API_KEY=12345
-
-🐳 Docker
-
-Cada microservicio posee su propio Dockerfile.
-
-Build
-docker build -t pp3-orchestrator .
-
-Run
-docker run -p 8000:8000 --env-file .env pp3-orchestrator
-
-🌐 Despliegue en EC2 (Resumen)
-
-Instalar Docker + Docker Compose.
-
-Copiar proyecto al servidor.
-
-Crear .env local.
-
-Levantar servicios:
-
-docker compose up -d
-
-
-Verificar healthcheck:
-
-GET /healthz
-
-📊 MongoDB
-
-Se usa para:
-
-Logs por request.
-
-Métricas por tipo de servicio.
-
-Historial de decisiones.
-
-Auditoría de rendimiento.
-
-Colecciones principales:
-
-logs_pp2
-
-logs_pp1
-
-requests
-
-metrics
-
-🧩 MCP Server
-
-Se implementan dos tools:
-
-identify_person
-
-Consultando directamente PP2.
-
-ask_normativa
-
-Consultando PP1.
-
-Ambos con logging automático en MongoDB.
+PP3 consolida un sistema modular, escalable y trazable basado en
+microservicios, integrando visión por computador, NLP y monitoreo
+centralizado.
